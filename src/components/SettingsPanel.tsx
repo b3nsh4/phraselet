@@ -301,6 +301,18 @@ export function SettingsPanel({
                 {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+            <div className="mono-hint" style={{ lineHeight: 1.5 }}>
+              Need a key? Go to{' '}
+              <a
+                href="https://aistudio.google.com/api-keys"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--accent-primary)', fontWeight: 600 }}
+              >
+                aistudio.google.com/api-keys
+              </a>{' '}
+              → click <strong>Create API key</strong>, copy it, and paste it above.
+            </div>
             <label className="mono-hint" htmlFor="gemini-model">
               Model
             </label>
@@ -349,6 +361,18 @@ export function SettingsPanel({
               <button type="button" className="retro-btn" onClick={() => setShowKey((v) => !v)}>
                 {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
+            </div>
+            <div className="mono-hint" style={{ lineHeight: 1.5 }}>
+              Need a key? Generate one at{' '}
+              <a
+                href="https://platform.openai.com/api-keys"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--accent-primary)', fontWeight: 600 }}
+              >
+                platform.openai.com/api-keys
+              </a>{' '}
+              and paste it above.
             </div>
             <label className="mono-hint" htmlFor="openai-model">
               Model
