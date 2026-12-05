@@ -8,6 +8,7 @@ import {
   KeyRound,
   Palette,
   SlidersHorizontal,
+  Smartphone,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -26,6 +27,9 @@ interface SettingsPanelProps {
   settings: AppSettings;
   words: WordEntry[];
   daily: DailyProgress;
+  canInstallPWA: boolean;
+  isPWAInstalled: boolean;
+  onInstallPWA: () => Promise<void>;
   onUpdateSettings: (next: AppSettings) => void;
   onImportBackup: (payload: BackupPayload) => Promise<void>;
   onClearDeckOnly: () => Promise<void>;
@@ -68,6 +72,9 @@ export function SettingsPanel({
   settings,
   words,
   daily,
+  canInstallPWA,
+  isPWAInstalled,
+  onInstallPWA,
   onUpdateSettings,
   onImportBackup,
   onClearDeckOnly,
@@ -487,6 +494,42 @@ export function SettingsPanel({
         </div>
 
         {backupMsg && <div className="alert-banner">{backupMsg}</div>}
+      </section>
+
+      {/* Installable PWA */}
+      <section className="retro-card stack-md">
+        <div className="row-gap">
+          <Smartphone size={20} />
+          <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '1.4rem' }}>
+            Install as App (PWA)
+          </h2>
+        </div>
+
+        {isPWAInstalled ? (
+          <div className="alert-banner">
+            Phraselet is running as an installed app on your device.
+          </div>
+        ) : canInstallPWA ? (
+          <div className="row-between">
+            <span className="muted">
+              Install Phraselet to your home screen or desktop for offline access.
+            </span>
+            <button
+              type="button"
+              className="retro-btn retro-btn--primary"
+              onClick={() => void onInstallPWA()}
+            >
+              <Download size={16} />
+              Install Phraselet
+            </button>
+          </div>
+        ) : (
+          <p className="muted" style={{ margin: 0 }}>
+            Open <strong>phraselet.netlify.app</strong> in Chrome/Edge and choose{' '}
+            <strong>Install App</strong> from the address bar, or in Safari on iPhone/iPad tap{' '}
+            <strong>Share → Add to Home Screen</strong>.
+          </p>
+        )}
       </section>
     </div>
   );

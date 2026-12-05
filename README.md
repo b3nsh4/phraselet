@@ -19,6 +19,7 @@ A fast, browser-only vocabulary flashcard app with a neo-retro feel. No servers,
 ## Built for Daily Practice
 
 - **100% Local & Private:** Runs completely inside your browser (`IndexedDB` + `localStorage`). Nothing leaves your phone.
+- **Installable PWA (Offline Ready):** Install Phraselet to your phone's home screen or desktop directly from [phraselet.netlify.app](https://phraselet.netlify.app/) — works offline after first load.
 - **Full Control Over Browser Data:** All your words, progress, and keys live strictly in browser storage — export a JSON backup or clear your deck / reset everything anytime from **Settings**.
 - **No Back-to-Back Repeats:** Shuffled flashcards cycle through unseen words and fresh sentences each session.
 - **Mark as Learned & 4 Retro Skins:** Retire mastered words to your Learned archive anytime and switch between **Tangerine**, **Matcha**, **Cobalt**, and **Amber CRT**.

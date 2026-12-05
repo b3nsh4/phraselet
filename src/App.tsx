@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookMarked, Flame, Layers, PlusCircle, Settings } from 'lucide-react';
+import { BookMarked, Download, Flame, Layers, PlusCircle, Settings } from 'lucide-react';
 import { AddWordPanel } from './components/AddWordPanel';
 import { ReviewStage } from './components/ReviewStage';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -41,6 +41,18 @@ import type {
 
 type NavView = 'review' | 'add' | 'bank' | 'settings';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const THEME_COLORS = {
+  tangerine: '#FF5A1F',
+  matcha: '#2D6A4F',
+  cobalt: '#2563EB',
+  amber: '#131312',
+} as const;
+
 function makeId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -56,11 +68,41 @@ export function App() {
   const [isGeneratingMore, setIsGeneratingMore] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
+  });
 
-  // Apply neo-retro skin to root element
+  // Apply neo-retro skin and matching browser theme-color
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', THEME_COLORS[settings.theme]);
+    }
   }, [settings.theme]);
+
+  // Listen for PWA installability events
+  useEffect(() => {
+    function handleBeforeInstall(e: Event) {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    }
+    function handleAppInstalled() {
+      setInstallPrompt(null);
+      setIsInstalled(true);
+    }
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
 
   const activeWords = useMemo(
     () => words.filter((w) => w.status === 'learning'),
@@ -378,6 +420,16 @@ export function App() {
     setStatusMessage(null);
   }
 
+  async function handleInstallPWA() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+      setIsInstalled(true);
+    }
+  }
+
   const cycleTotal = activeWords.length;
   const remainingCount = Math.max(1, session.queueIds.length - session.cursor);
   const cyclePosition =
@@ -437,6 +489,17 @@ export function App() {
           </nav>
 
           <div className="header-stats">
+            {installPrompt && !isInstalled && (
+              <button
+                type="button"
+                className="retro-btn retro-btn--sm retro-btn--secondary"
+                onClick={() => void handleInstallPWA()}
+                title="Install Phraselet as an app"
+              >
+                <Download size={14} />
+                Install
+              </button>
+            )}
             <span className="stat-chip stat-chip--accent" title="Daily review streak">
               <Flame size={14} />
               {daily.streak}d
@@ -509,6 +572,9 @@ export function App() {
                 settings={settings}
                 words={words}
                 daily={daily}
+                canInstallPWA={Boolean(installPrompt) && !isInstalled}
+                isPWAInstalled={isInstalled}
+                onInstallPWA={handleInstallPWA}
                 onUpdateSettings={handleUpdateSettings}
                 onImportBackup={handleImportBackup}
                 onClearDeckOnly={handleClearDeckOnly}
