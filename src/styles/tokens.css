@@ -1,0 +1,118 @@
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --border-width: 2px;
+  --shadow-offset: 4px;
+  --shadow-offset-sm: 2px;
+}
+
+/* 1. Tangerine Cassette (Default Warm Retro Paper) */
+[data-theme='tangerine'] {
+  --bg-page: #faf4e8;
+  --bg-dot: rgba(28, 25, 23, 0.08);
+  --bg-surface: #fffdf8;
+  --bg-surface-alt: #f4ead6;
+  --bg-pill: #fde4cf;
+
+  --ink-primary: #1c1917;
+  --ink-secondary: #57534e;
+  --ink-muted: #78716c;
+  --ink-on-accent: #ffffff;
+
+  --accent-primary: #ff5a1f;
+  --accent-primary-hover: #e54912;
+  --accent-secondary: #ffd166;
+  --accent-success: #16a34a;
+  --accent-success-soft: #dcfce7;
+  --accent-danger: #dc2626;
+
+  --border-color: #1c1917;
+  --shadow-color: #1c1917;
+  --highlight-bg: #ffd166;
+  --highlight-ink: #1c1917;
+}
+
+/* 2. Matcha Typewriter (Sage Paper & Forest Ink) */
+[data-theme='matcha'] {
+  --bg-page: #f3f5ec;
+  --bg-dot: rgba(27, 42, 34, 0.08);
+  --bg-surface: #fbfcf7;
+  --bg-surface-alt: #e4ead7;
+  --bg-pill: #d8e6cf;
+
+  --ink-primary: #1b2a22;
+  --ink-secondary: #43574b;
+  --ink-muted: #667b6f;
+  --ink-on-accent: #ffffff;
+
+  --accent-primary: #2d6a4f;
+  --accent-primary-hover: #22543d;
+  --accent-secondary: #e9c46a;
+  --accent-success: #15803d;
+  --accent-success-soft: #dcfce7;
+  --accent-danger: #c53030;
+
+  --border-color: #1b2a22;
+  --shadow-color: #1b2a22;
+  --highlight-bg: #e9c46a;
+  --highlight-ink: #1b2a22;
+}
+
+/* 3. Cobalt Pop (Crisp Atari Print) */
+[data-theme='cobalt'] {
+  --bg-page: #f5f6fb;
+  --bg-dot: rgba(17, 24, 39, 0.08);
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #e6ebfa;
+  --bg-pill: #dbeafe;
+
+  --ink-primary: #111827;
+  --ink-secondary: #374151;
+  --ink-muted: #6b7280;
+  --ink-on-accent: #ffffff;
+
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-secondary: #ff4d6d;
+  --accent-success: #059669;
+  --accent-success-soft: #d1fae5;
+  --accent-danger: #e11d48;
+
+  --border-color: #111827;
+  --shadow-color: #111827;
+  --highlight-bg: #fde047;
+  --highlight-ink: #111827;
+}
+
+/* 4. Amber CRT (Dark Retro Terminal) */
+[data-theme='amber'] {
+  --bg-page: #131312;
+  --bg-dot: rgba(255, 176, 0, 0.08);
+  --bg-surface: #1d1c19;
+  --bg-surface-alt: #282621;
+  --bg-pill: #342b16;
+
+  --ink-primary: #f7f1e3;
+  --ink-secondary: #d4cbb8;
+  --ink-muted: #9a9180;
+  --ink-on-accent: #131312;
+
+  --accent-primary: #ffb000;
+  --accent-primary-hover: #e59d00;
+  --accent-secondary: #4ade80;
+  --accent-success: #4ade80;
+  --accent-success-soft: #173523;
+  --accent-danger: #f87171;
+
+  --border-color: #ffb000;
+  --shadow-color: #000000;
+  --highlight-bg: #ffb000;
+  --highlight-ink: #131312;
+}

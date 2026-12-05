@@ -1,0 +1,561 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BookMarked, Flame, Layers, PlusCircle, Settings } from 'lucide-react';
+import { AddWordPanel } from './components/AddWordPanel';
+import { ReviewStage } from './components/ReviewStage';
+import { SettingsPanel } from './components/SettingsPanel';
+import { WordBank } from './components/WordBank';
+import { generateAdditionalSentences, hasConfiguredAI } from './services/aiProvider';
+import {
+  advanceDeckSession,
+  pickFreshSentence,
+  recordSentenceShown,
+  syncDeckSession,
+} from './services/deckEngine';
+import { createStarterWords } from './services/starterWords';
+import {
+  clearAllWords,
+  deleteWord,
+  getAllWords,
+  replaceAllWords,
+  saveManyWords,
+  saveWord,
+} from './storage/db';
+import {
+  clearAllPreferencesStorage,
+  clearDeckAndProgressStorage,
+  DEFAULT_SETTINGS,
+  incrementDailyProgress,
+  loadDailyProgress,
+  loadDeckSession,
+  loadSettings,
+  saveDeckSession,
+  saveSettings,
+} from './storage/preferences';
+import type {
+  AppSettings,
+  BackupPayload,
+  DailyProgress,
+  DeckSessionState,
+  WordEntry,
+} from './types/vocab';
+
+type NavView = 'review' | 'add' | 'bank' | 'settings';
+
+function makeId(prefix: string): string {
+  return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function App() {
+  const [view, setView] = useState<NavView>('review');
+  const [words, setWords] = useState<WordEntry[]>([]);
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [daily, setDaily] = useState<DailyProgress>(() => loadDailyProgress());
+  const [session, setSession] = useState<DeckSessionState>(() => loadDeckSession());
+  const [currentSentenceId, setCurrentSentenceId] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [isGeneratingMore, setIsGeneratingMore] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  // Apply neo-retro skin to root element
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+  }, [settings.theme]);
+
+  const activeWords = useMemo(
+    () => words.filter((w) => w.status === 'learning'),
+    [words],
+  );
+  const learnedCount = useMemo(
+    () => words.filter((w) => w.status === 'learned').length,
+    [words],
+  );
+
+  // Helper to select and record a fresh sentence for a given word
+  const activateCardSentence = useCallback(
+    async (targetWord: WordEntry, excludeSentId?: string) => {
+      const picked = pickFreshSentence(targetWord, excludeSentId);
+      if (!picked) {
+        setCurrentSentenceId(null);
+        return;
+      }
+      setCurrentSentenceId(picked.id);
+      const updatedWord = recordSentenceShown(targetWord, picked.id);
+      setWords((prev) => prev.map((w) => (w.id === updatedWord.id ? updatedWord : w)));
+      await saveWord(updatedWord);
+    },
+    [],
+  );
+
+  // Initial database hydration
+  useEffect(() => {
+    let cancelled = false;
+    async function init() {
+      const all = await getAllWords();
+      if (cancelled) return;
+      const active = all.filter((w) => w.status === 'learning');
+      const synced = syncDeckSession(loadDeckSession(), active);
+      saveDeckSession(synced);
+
+      const headId = synced.queueIds[synced.cursor];
+      const headWord = active.find((w) => w.id === headId);
+
+      if (headWord) {
+        const picked = pickFreshSentence(headWord);
+        if (picked) {
+          const updated = recordSentenceShown(headWord, picked.id);
+          await saveWord(updated);
+          if (!cancelled) {
+            setWords(all.map((w) => (w.id === updated.id ? updated : w)));
+            setCurrentSentenceId(picked.id);
+          }
+        } else {
+          setWords(all);
+        }
+      } else {
+        setWords(all);
+      }
+
+      if (!cancelled) {
+        setSession(synced);
+        setLoaded(true);
+      }
+    }
+    void init();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const currentWordId = session.queueIds[session.cursor];
+  const currentWord = useMemo(
+    () => activeWords.find((w) => w.id === currentWordId) ?? null,
+    [activeWords, currentWordId],
+  );
+
+  const currentSentence = useMemo(() => {
+    if (!currentWord) return null;
+    return (
+      currentWord.sentences.find((s) => s.id === currentSentenceId) ??
+      currentWord.sentences[0] ??
+      null
+    );
+  }, [currentWord, currentSentenceId]);
+
+  function handleUpdateSettings(next: AppSettings) {
+    setSettings(next);
+    saveSettings(next);
+  }
+
+  async function handleNextCard() {
+    if (!currentWord || activeWords.length === 0) return;
+    setStatusMessage(null);
+    setRevealed(false);
+
+    const nextDaily = incrementDailyProgress(daily);
+    setDaily(nextDaily);
+
+    const nextSession = advanceDeckSession(session, activeWords, currentWord.id);
+    setSession(nextSession);
+    saveDeckSession(nextSession);
+
+    const nextWordId = nextSession.queueIds[nextSession.cursor];
+    const nextWord = activeWords.find((w) => w.id === nextWordId);
+    if (nextWord) {
+      await activateCardSentence(nextWord);
+    }
+  }
+
+  async function handleMarkLearned() {
+    if (!currentWord) return;
+    setStatusMessage(null);
+    setRevealed(false);
+
+    const updatedWord: WordEntry = {
+      ...currentWord,
+      status: 'learned',
+      learnedAt: Date.now(),
+    };
+
+    const nextWords = words.map((w) => (w.id === updatedWord.id ? updatedWord : w));
+    const nextActive = nextWords.filter((w) => w.status === 'learning');
+
+    setWords(nextWords);
+    await saveWord(updatedWord);
+
+    const nextDaily = incrementDailyProgress(daily);
+    setDaily(nextDaily);
+
+    const nextSession = syncDeckSession(
+      {
+        queueIds: session.queueIds.filter((id) => id !== updatedWord.id),
+        cursor: 0,
+        lastShownWordId: updatedWord.id,
+      },
+      nextActive,
+    );
+    setSession(nextSession);
+    saveDeckSession(nextSession);
+
+    const nextWordId = nextSession.queueIds[nextSession.cursor];
+    const nextWord = nextActive.find((w) => w.id === nextWordId);
+    if (nextWord) {
+      await activateCardSentence(nextWord);
+    } else {
+      setCurrentSentenceId(null);
+    }
+  }
+
+  async function handleSwapSentence() {
+    if (!currentWord || currentWord.sentences.length <= 1) return;
+    setStatusMessage(null);
+    await activateCardSentence(currentWord, currentSentence?.id);
+  }
+
+  async function handleGenerateMoreSentences() {
+    if (!currentWord) return;
+    setStatusMessage(null);
+    setIsGeneratingMore(true);
+    try {
+      const freshTexts = await generateAdditionalSentences(
+        currentWord.word,
+        currentWord.meaning,
+        currentWord.sentences.map((s) => s.text),
+        settings,
+      );
+      if (freshTexts.length === 0) {
+        setStatusMessage('No unique new sentences returned this time—try again.');
+        return;
+      }
+
+      const newItems = freshTexts.map((text) => ({
+        id: makeId('sent'),
+        text,
+        seenCount: 0,
+      }));
+      const firstNew = newItems[0];
+      const updated: WordEntry = {
+        ...currentWord,
+        lastSentenceId: firstNew.id,
+        sentences: [
+          ...currentWord.sentences,
+          ...newItems.map((item, idx) =>
+            idx === 0 ? { ...item, seenCount: 1, lastSeenAt: Date.now() } : item,
+          ),
+        ],
+      };
+
+      setWords((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
+      await saveWord(updated);
+      setCurrentSentenceId(firstNew.id);
+      setStatusMessage(`Added ${newItems.length} fresh AI sentences!`);
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : 'Could not generate more sentences.');
+    } finally {
+      setIsGeneratingMore(false);
+    }
+  }
+
+  async function handleSaveNewWord(newWord: WordEntry) {
+    const nextWords = [newWord, ...words];
+    const nextActive = nextWords.filter((w) => w.status === 'learning');
+
+    setWords(nextWords);
+    await saveWord(newWord);
+
+    const nextSession = syncDeckSession(session, nextActive);
+    setSession(nextSession);
+    saveDeckSession(nextSession);
+
+    if (nextSession.queueIds[nextSession.cursor] === newWord.id) {
+      await activateCardSentence(newWord);
+    }
+  }
+
+  async function handleLoadStarters() {
+    const starters = createStarterWords();
+    const nextWords = [...starters, ...words];
+    const nextActive = nextWords.filter((w) => w.status === 'learning');
+
+    await saveManyWords(starters);
+    const nextSession = syncDeckSession(session, nextActive);
+    saveDeckSession(nextSession);
+    setSession(nextSession);
+    setWords(nextWords);
+
+    const head = nextActive.find((w) => w.id === nextSession.queueIds[nextSession.cursor]);
+    if (head) {
+      await activateCardSentence(head);
+    }
+  }
+
+  async function handleToggleBankStatus(word: WordEntry) {
+    const nextStatus = word.status === 'learning' ? 'learned' : 'learning';
+    const updated: WordEntry = {
+      ...word,
+      status: nextStatus,
+      learnedAt: nextStatus === 'learned' ? Date.now() : undefined,
+    };
+
+    const nextWords = words.map((w) => (w.id === updated.id ? updated : w));
+    const nextActive = nextWords.filter((w) => w.status === 'learning');
+
+    setWords(nextWords);
+    await saveWord(updated);
+
+    const nextSession = syncDeckSession(session, nextActive);
+    setSession(nextSession);
+    saveDeckSession(nextSession);
+
+    if (nextActive.length > 0 && !nextActive.some((w) => w.id === currentWordId)) {
+      const head = nextActive.find((w) => w.id === nextSession.queueIds[nextSession.cursor]);
+      if (head) await activateCardSentence(head);
+    }
+  }
+
+  async function handleDeleteWord(id: string) {
+    const nextWords = words.filter((w) => w.id !== id);
+    const nextActive = nextWords.filter((w) => w.status === 'learning');
+
+    setWords(nextWords);
+    await deleteWord(id);
+
+    const nextSession = syncDeckSession(session, nextActive);
+    setSession(nextSession);
+    saveDeckSession(nextSession);
+
+    if (id === currentWordId) {
+      const head = nextActive.find((w) => w.id === nextSession.queueIds[nextSession.cursor]);
+      if (head) {
+        await activateCardSentence(head);
+      } else {
+        setCurrentSentenceId(null);
+      }
+    }
+  }
+
+  async function handleImportBackup(payload: BackupPayload) {
+    await replaceAllWords(payload.words);
+    setWords(payload.words);
+
+    const nextActive = payload.words.filter((w) => w.status === 'learning');
+    const nextSession = syncDeckSession({ queueIds: [], cursor: 0 }, nextActive);
+    setSession(nextSession);
+    saveDeckSession(nextSession);
+
+    if (payload.settings?.theme) {
+      handleUpdateSettings({ ...settings, ...payload.settings });
+    }
+
+    const head = nextActive.find((w) => w.id === nextSession.queueIds[nextSession.cursor]);
+    if (head) {
+      await activateCardSentence(head);
+    } else {
+      setCurrentSentenceId(null);
+    }
+  }
+
+  async function handleClearDeckOnly() {
+    await clearAllWords();
+    clearDeckAndProgressStorage();
+    setWords([]);
+    setSession({ queueIds: [], cursor: 0 });
+    setDaily(loadDailyProgress());
+    setCurrentSentenceId(null);
+    setRevealed(false);
+    setStatusMessage(null);
+  }
+
+  async function handleResetAllData() {
+    await clearAllWords();
+    clearAllPreferencesStorage();
+    setWords([]);
+    setSettings(DEFAULT_SETTINGS);
+    setSession({ queueIds: [], cursor: 0 });
+    setDaily(loadDailyProgress());
+    setCurrentSentenceId(null);
+    setRevealed(false);
+    setStatusMessage(null);
+  }
+
+  const cycleTotal = activeWords.length;
+  const remainingCount = Math.max(1, session.queueIds.length - session.cursor);
+  const cyclePosition =
+    cycleTotal === 0 ? 0 : Math.min(cycleTotal, Math.max(1, cycleTotal - remainingCount + 1));
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="header-inner">
+          <a
+            href="#review"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault();
+              setView('review');
+            }}
+          >
+            <span className="brand-mark" aria-hidden="true">
+              P
+            </span>
+            <span className="brand-name">Phraselet</span>
+          </a>
+
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            <button
+              type="button"
+              className={`nav-btn ${view === 'review' ? 'nav-btn--active' : ''}`}
+              onClick={() => setView('review')}
+            >
+              <Layers size={16} />
+              Practice
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${view === 'add' ? 'nav-btn--active' : ''}`}
+              onClick={() => setView('add')}
+            >
+              <PlusCircle size={16} />
+              Add Word
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${view === 'bank' ? 'nav-btn--active' : ''}`}
+              onClick={() => setView('bank')}
+            >
+              <BookMarked size={16} />
+              Deck ({words.length})
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${view === 'settings' ? 'nav-btn--active' : ''}`}
+              onClick={() => setView('settings')}
+            >
+              <Settings size={16} />
+              Settings
+            </button>
+          </nav>
+
+          <div className="header-stats">
+            <span className="stat-chip stat-chip--accent" title="Daily review streak">
+              <Flame size={14} />
+              {daily.streak}d
+            </span>
+            <span className="stat-chip" title="Words currently in active rotation">
+              {activeWords.length} active
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className="app-main">
+        {!loaded ? (
+          <div className="retro-card" style={{ textAlign: 'center' }}>
+            Loading your Phraselet deck...
+          </div>
+        ) : (
+          <>
+            {view === 'review' && (
+              <ReviewStage
+                activeWords={activeWords}
+                learnedCount={learnedCount}
+                currentWord={currentWord}
+                currentSentence={currentSentence}
+                cyclePosition={cyclePosition}
+                cycleTotal={cycleTotal}
+                revealed={revealed}
+                daily={daily}
+                settings={settings}
+                isGeneratingMore={isGeneratingMore}
+                statusMessage={statusMessage}
+                canGenerateMoreAI={hasConfiguredAI(settings)}
+                onToggleReveal={() => setRevealed((v) => !v)}
+                onNextCard={() => void handleNextCard()}
+                onMarkLearned={() => void handleMarkLearned()}
+                onSwapSentence={() => void handleSwapSentence()}
+                onGenerateMoreSentences={() => void handleGenerateMoreSentences()}
+                onToggleStudyMode={() =>
+                  handleUpdateSettings({
+                    ...settings,
+                    studyMode:
+                      settings.studyMode === 'word_sentence' ? 'sentence_recall' : 'word_sentence',
+                  })
+                }
+                onGoToAddWord={() => setView('add')}
+                onLoadStarters={() => void handleLoadStarters()}
+                onOpenWordBank={() => setView('bank')}
+              />
+            )}
+
+            {view === 'add' && (
+              <AddWordPanel
+                settings={settings}
+                existingWords={words}
+                onSaveNewWord={handleSaveNewWord}
+                onOpenSettings={() => setView('settings')}
+              />
+            )}
+
+            {view === 'bank' && (
+              <WordBank
+                words={words}
+                onToggleStatus={handleToggleBankStatus}
+                onDeleteWord={handleDeleteWord}
+              />
+            )}
+
+            {view === 'settings' && (
+              <SettingsPanel
+                settings={settings}
+                words={words}
+                daily={daily}
+                onUpdateSettings={handleUpdateSettings}
+                onImportBackup={handleImportBackup}
+                onClearDeckOnly={handleClearDeckOnly}
+                onResetAllData={handleResetAllData}
+              />
+            )}
+          </>
+        )}
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="mobile-nav" aria-label="Mobile navigation">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === 'review' ? 'mobile-nav-btn--active' : ''}`}
+          onClick={() => setView('review')}
+        >
+          <Layers size={19} />
+          Practice
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === 'add' ? 'mobile-nav-btn--active' : ''}`}
+          onClick={() => setView('add')}
+        >
+          <PlusCircle size={19} />
+          Add
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === 'bank' ? 'mobile-nav-btn--active' : ''}`}
+          onClick={() => setView('bank')}
+        >
+          <BookMarked size={19} />
+          Deck
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === 'settings' ? 'mobile-nav-btn--active' : ''}`}
+          onClick={() => setView('settings')}
+        >
+          <Settings size={19} />
+          Settings
+        </button>
+      </nav>
+    </div>
+  );
+}
+
+export default App;
