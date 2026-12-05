@@ -2,6 +2,8 @@
 
 **Learn new words from your mobile or desktop — nothing leaves your device.**
 
+**Live App:** [https://phraselet.netlify.app/](https://phraselet.netlify.app/)
+
 Phraselet is a lightweight, 100% browser-based vocabulary flashcard app with a tactile neo-retro design. There is **no server, no account, and no login**. Your word deck, practice sentences, and API keys stay strictly on your own phone or computer.
 
 ---
@@ -30,19 +32,22 @@ Phraselet is a lightweight, 100% browser-based vocabulary flashcard app with a t
 
 ## Quick Start
 
-### Option 1: Open the Single-File App Directly (Zero Setup)
+### Option 1: Try It Live in Your Browser
+Open **[https://phraselet.netlify.app/](https://phraselet.netlify.app/)** on your phone or desktop and click **Load 5 Starter Words** to test the flashcards right away.
+
+### Option 2: Open the Single-File App Offline (Zero Setup)
 Phraselet builds into a single self-contained HTML file (`dist/index.html`):
 1. Download or copy `dist/index.html` to your phone or desktop.
 2. Open it directly in your browser.
 3. Click **Load 5 Starter Words** on the home screen to try it immediately, or head to **Add Word** / **Settings**.
 
-### Option 2: Run Locally from Source
+### Option 3: Run Locally from Source
 ```bash
 npm install
 npm run dev
 ```
 
-### Option 3: Build Single-File Bundle & Run Tests
+### Option 4: Build Single-File Bundle & Run Tests
 ```bash
 npm test
 npm run build
