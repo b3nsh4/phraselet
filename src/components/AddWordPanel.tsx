@@ -195,7 +195,17 @@ export function AddWordPanel({
         {/* Word Lookup Row */}
         <div className="row-gap">
           <input
-            type="text"
+            id="new-word-input"
+            name="vocab_word"
+            type="search"
+            inputMode="text"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="on"
+            autoCapitalize="none"
+            spellCheck={true}
+            data-lpignore="true"
+            data-1p-ignore="true"
             className="retro-input"
             style={{ flex: '1 1 210px', fontWeight: 600 }}
             placeholder="e.g., fabulous, candid, serendipity..."
@@ -282,7 +292,7 @@ export function AddWordPanel({
         {infoMsg && <div className="alert-banner">{infoMsg}</div>}
 
         {/* Card Editor Form */}
-        <form className="stack-md" onSubmit={handleSave}>
+        <form className="stack-md" autoComplete="off" onSubmit={handleSave}>
           <div className="row-gap">
             <div style={{ flex: '1 1 150px' }} className="stack-sm">
               <label className="mono-hint" htmlFor="pos-input">
@@ -290,7 +300,13 @@ export function AddWordPanel({
               </label>
               <input
                 id="pos-input"
+                name="part_of_speech"
                 type="text"
+                inputMode="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={true}
+                data-lpignore="true"
                 className="retro-input"
                 value={partOfSpeech}
                 onChange={(e) => setPartOfSpeech(e.target.value)}
@@ -303,7 +319,13 @@ export function AddWordPanel({
               </label>
               <input
                 id="phonetic-input"
+                name="phonetic_ipa"
                 type="text"
+                inputMode="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                data-lpignore="true"
                 className="retro-input"
                 value={phonetic}
                 onChange={(e) => setPhonetic(e.target.value)}
@@ -320,6 +342,9 @@ export function AddWordPanel({
               id="meaning-input"
               className="retro-textarea"
               style={{ minHeight: 68 }}
+              autoComplete="off"
+              autoCapitalize="sentences"
+              spellCheck={true}
               value={meaning}
               onChange={(e) => setMeaning(e.target.value)}
               placeholder="Clear definition of the word..."
@@ -332,7 +357,13 @@ export function AddWordPanel({
             </label>
             <input
               id="nuance-input"
+              name="usage_note"
               type="text"
+              inputMode="text"
+              autoComplete="off"
+              autoCapitalize="sentences"
+              spellCheck={true}
+              data-lpignore="true"
               className="retro-input"
               value={nuance}
               onChange={(e) => setNuance(e.target.value)}
@@ -357,10 +388,13 @@ export function AddWordPanel({
 
             {sentences.map((sentence, idx) => (
               <div key={idx} className="row-gap" style={{ alignItems: 'center' }}>
-                <input
-                  type="text"
-                  className="retro-input"
-                  style={{ flex: 1 }}
+                <textarea
+                  rows={2}
+                  className="retro-textarea"
+                  style={{ flex: 1, minHeight: 54 }}
+                  autoComplete="off"
+                  autoCapitalize="sentences"
+                  spellCheck={true}
                   value={sentence}
                   onChange={(e) => updateSentenceAt(idx, e.target.value)}
                   placeholder={`Practice sentence #${idx + 1}`}

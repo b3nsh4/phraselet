@@ -289,6 +289,8 @@ export function SettingsPanel({
               <input
                 id="gemini-key"
                 type={showKey ? 'text' : 'password'}
+                autoComplete="new-password"
+                data-lpignore="true"
                 className="retro-input"
                 style={{ flex: 1 }}
                 placeholder="AIza..."
@@ -336,6 +338,8 @@ export function SettingsPanel({
               <input
                 id="openai-key"
                 type={showKey ? 'text' : 'password'}
+                autoComplete="new-password"
+                data-lpignore="true"
                 className="retro-input"
                 style={{ flex: 1 }}
                 placeholder="sk-..."

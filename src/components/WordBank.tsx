@@ -66,6 +66,9 @@ export function WordBank({ words, onToggleStatus, onDeleteWord }: WordBankProps)
           />
           <input
             type="search"
+            inputMode="search"
+            autoComplete="off"
+            spellCheck={true}
             className="retro-input"
             style={{ paddingLeft: 38 }}
             placeholder="Search words, meanings, or sentences..."
