@@ -1,71 +1,49 @@
 # Phraselet
 
-**Learn new words from your mobile or desktop — nothing leaves your device.**
+**Learn words from your mobile or desktop — nothing leaves your device.**
 
-**Live App:** [https://phraselet.netlify.app/](https://phraselet.netlify.app/)
+**[Try Live App → phraselet.netlify.app](https://phraselet.netlify.app/)**
 
-Phraselet is a lightweight, 100% browser-based vocabulary flashcard app with a tactile neo-retro design. There is **no server, no account, and no login**. Your word deck, practice sentences, and API keys stay strictly on your own phone or computer.
+A fast, browser-only vocabulary flashcard app with a neo-retro feel. No servers, no accounts, no tracking — your words, sentences, and keys stay right on your phone or computer.
 
 ---
 
-## Screenshots
+## Preview
 
-| Desktop View (`Amber CRT` skin) | Mobile View (`Cobalt Pop` skin) |
+| Desktop (`Amber CRT`) | Mobile (`Cobalt Pop`) |
 | :---: | :---: |
-| <img src="./docs/screenshots/desktop-amber.png" alt="Phraselet desktop view in Amber CRT skin" width="600" /> | <img src="./docs/screenshots/mobile-white.png" alt="Phraselet mobile view in Cobalt Pop skin" width="230" /> |
+| <img src="./docs/screenshots/desktop-amber.png" alt="Phraselet desktop view" width="640" /> | <img src="./docs/screenshots/mobile-white.png" alt="Phraselet mobile view" width="215" /> |
 
 ---
 
-## Why Phraselet?
+## Built for Daily Practice
 
-- **100% Private & Browser-Only:** Everything runs locally inside your browser (IndexedDB + `localStorage`). Nothing is sent to any Phraselet backend — nothing leaves your phone.
-- **AI Sentences or Free Dictionary:**
-  - **Connect AI (Optional BYOK):** Paste your own **Google Gemini** (`gemini-3.5-flash-lite` default) or **OpenAI** API key in **Settings** to generate plain-English meanings, usage tips, and 6 varied practice sentences per word.
-  - **Free Zero-Key Mode:** Don't have an API key? Use the built-in **Free Dictionary** lookup (`dictionaryapi.dev`) or the **Prompt Bridge** to copy-paste a tailored prompt into your regular ChatGPT or Gemini chat.
-- **Random, Non-Repeating Flashcards:** Uses a shuffle-bag queue and least-seen sentence rotation so you don't see the exact same word or sentence back-to-back.
-- **Two Study Modes:** Practice with **Word + Sentence** on the front, or switch to **Blank Recall (Cloze)** to test yourself before revealing the meaning.
-- **Mark as Learned:** One tap retires mastered words from daily rotation into your searchable **Learned** archive (and you can restore them anytime).
-- **4 Neo-Retro Skins:** Switch instantly between **Tangerine Cassette**, **Matcha Typewriter**, **Cobalt Pop**, and **Amber CRT**.
-- **Portable JSON Backups & Reset:** Export/import your deck as JSON anytime, or clear local browser storage directly from **Settings**.
+- **100% Local & Private:** Runs completely inside your browser (`IndexedDB` + `localStorage`). Nothing leaves your phone.
+- **AI or Free Lookup:** Connect a **Google Gemini** (`gemini-3.5-flash-lite`) or **OpenAI** key in Settings to generate meanings and 6 practice sentences — or use the free built-in dictionary and ChatGPT/Gemini Prompt Bridge with zero setup.
+- **No Back-to-Back Repeats:** Shuffled flashcards cycle through unseen words and fresh sentences each session.
+- **Mark as Learned & 4 Retro Skins:** Retire mastered words to your Learned archive anytime, switch between **Tangerine**, **Matcha**, **Cobalt**, and **Amber CRT**, or export/clear storage in one tap.
 
 ---
 
 ## Quick Start
 
-### Option 1: Try It Live in Your Browser
-Open **[https://phraselet.netlify.app/](https://phraselet.netlify.app/)** on your phone or desktop and click **Load 5 Starter Words** to test the flashcards right away.
-
-### Option 2: Open the Single-File App Offline (Zero Setup)
-Phraselet builds into a single self-contained HTML file (`dist/index.html`):
-1. Download or copy `dist/index.html` to your phone or desktop.
-2. Open it directly in your browser.
-3. Click **Load 5 Starter Words** on the home screen to try it immediately, or head to **Add Word** / **Settings**.
-
-### Option 3: Run Locally from Source
-```bash
-npm install
-npm run dev
-```
-
-### Option 4: Build Single-File Bundle & Run Tests
-```bash
-npm test
-npm run build
-```
+- **Live in browser:** Open [phraselet.netlify.app](https://phraselet.netlify.app/) and click **Load 5 Starter Words** to try it right away.
+- **Offline single file:** Download `dist/index.html` and open it directly in any browser — no server required.
+- **Run locally:**
+  ```bash
+  npm install && npm run dev
+  ```
+- **Test & build:**
+  ```bash
+  npm test && npm run build
+  ```
 
 ---
 
-## Keyboard Shortcuts (Desktop)
+<details>
+<summary><strong>Keyboard Shortcuts & Stack</strong></summary>
 
-- `Space` — Reveal / hide meaning
-- `→` or `Enter` — Next card
-- `L` — Mark current word as learned
-- `S` — Show another practice sentence
+- **Shortcuts:** `Space` reveal meaning · `→` / `Enter` next card · `L` mark learned · `S` swap sentence
+- **Stack:** React 19, TypeScript, Vite (`vite-plugin-singlefile`), Vitest, IndexedDB
 
----
-
-## Tech Stack
-
-- **React 19 + TypeScript + Vite** (`vite-plugin-singlefile` for zero-hosting distribution)
-- **Browser Storage:** IndexedDB (`phraselet_db`) + `localStorage`
-- **Testing:** Vitest
+</details>
