@@ -1,4 +1,4 @@
-export type ThemeSkin = 'tangerine' | 'matcha' | 'cobalt' | 'amber';
+export type ThemeSkin = 'tangerine' | 'matcha' | 'cobalt' | 'amber' | 'slate';
 
 export type AIProvider = 'gemini' | 'openai' | 'none';
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phraselet-shell-v1';
+const CACHE_NAME = 'phraselet-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './icons/icon-monochrome.svg',
 ];
 
 self.addEventListener('install', (event) => {

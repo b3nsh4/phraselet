@@ -51,6 +51,7 @@ const THEME_COLORS = {
   matcha: '#2D6A4F',
   cobalt: '#2563EB',
   amber: '#131312',
+  slate: '#4B5563',
 } as const;
 
 function makeId(prefix: string): string {

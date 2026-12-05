@@ -66,6 +66,12 @@ const SKIN_OPTIONS: Array<{
     tagline: 'Dark terminal & phosphor amber',
     swatches: ['#131312', '#FFB000', '#4ADE80'],
   },
+  {
+    id: 'slate',
+    name: 'Slate Gray',
+    tagline: 'Monochrome gray paper & charcoal',
+    swatches: ['#ECEEF1', '#4B5563', '#D1D5DB'],
+  },
 ];
 
 export function SettingsPanel({

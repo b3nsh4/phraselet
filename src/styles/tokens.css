@@ -116,3 +116,29 @@
   --highlight-bg: #ffb000;
   --highlight-ink: #131312;
 }
+
+/* 5. Slate Gray (Monochrome Newsprint & Charcoal) */
+[data-theme='slate'] {
+  --bg-page: #eceef1;
+  --bg-dot: rgba(31, 41, 55, 0.09);
+  --bg-surface: #fafafa;
+  --bg-surface-alt: #e1e4e8;
+  --bg-pill: #d6dbe1;
+
+  --ink-primary: #18181b;
+  --ink-secondary: #4b5563;
+  --ink-muted: #6b7280;
+  --ink-on-accent: #ffffff;
+
+  --accent-primary: #4b5563;
+  --accent-primary-hover: #374151;
+  --accent-secondary: #cbd5e1;
+  --accent-success: #15803d;
+  --accent-success-soft: #dcfce7;
+  --accent-danger: #dc2626;
+
+  --border-color: #27272a;
+  --shadow-color: #27272a;
+  --highlight-bg: #d1d5db;
+  --highlight-ink: #111827;
+}
