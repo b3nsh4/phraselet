@@ -19,9 +19,15 @@ A fast, browser-only vocabulary flashcard app with a neo-retro feel. No servers,
 ## Built for Daily Practice
 
 - **100% Local & Private:** Runs completely inside your browser (`IndexedDB` + `localStorage`). Nothing leaves your phone.
-- **AI or Free Lookup:** Connect a **Google Gemini** (`gemini-3.5-flash-lite`) or **OpenAI** key in Settings to generate meanings and 6 practice sentences — or use the free built-in dictionary and ChatGPT/Gemini Prompt Bridge with zero setup.
 - **No Back-to-Back Repeats:** Shuffled flashcards cycle through unseen words and fresh sentences each session.
 - **Mark as Learned & 4 Retro Skins:** Retire mastered words to your Learned archive anytime, switch between **Tangerine**, **Matcha**, **Cobalt**, and **Amber CRT**, or export/clear storage in one tap.
+
+### Free Version & AI Providers
+
+- **Free Version (Zero Setup):** Out of the box, Phraselet uses the public **[Free Dictionary API](https://dictionaryapi.dev/)** (`api.dictionaryapi.dev`) to fetch meanings, phonetics, and dictionary examples — plus a **Prompt Bridge** for ChatGPT/Gemini web and full manual editing.
+- **Connect AI Providers (Optional BYOK):** Want 6 tailored practice sentences generated automatically? Connect your own API key directly in **Settings** (stored only in your browser):
+  - **Google Gemini:** `gemini-3.5-flash-lite` *(default)*, `gemini-3.8-flash`, `gemini-4-hydrogen`, or custom model ID
+  - **OpenAI:** `gpt-6-luna` *(default)*, `gpt-6.2-sol`, or custom model ID
 
 ---
 
