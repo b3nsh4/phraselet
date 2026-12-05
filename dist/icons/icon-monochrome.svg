@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect x="76" y="76" width="360" height="360" rx="84" fill="none" stroke="#000000" stroke-width="28" />
-  <text
-    x="256"
-    y="334"
-    text-anchor="middle"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-weight="700"
-    font-size="256"
+  <rect x="76" y="76" width="360" height="360" rx="84" fill="none" stroke="#000000" stroke-width="26" />
+  <path
+    d="M 196 184 C 196 146, 240 136, 274 156 C 254 168, 252 182, 258 190 Z"
     fill="#000000"
-  >P</text>
+  />
+  <path
+    d="M 164 352 C 164 228, 204 174, 268 174 C 312 174, 330 206, 328 248 C 326 288, 294 316, 294 352 Z"
+    fill="#000000"
+  />
+  <path
+    d="M 314 206 C 358 206, 370 244, 350 276 C 340 256, 324 252, 308 252 Z"
+    fill="#000000"
+  />
+  <circle cx="270" cy="228" r="14" fill="#FFFFFF" />
 </svg>

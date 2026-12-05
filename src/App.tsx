@@ -449,7 +449,27 @@ export function App() {
             }}
           >
             <span className="brand-mark" aria-hidden="true">
-              P
+              <svg width="24" height="24" viewBox="130 125 260 240">
+                <path
+                  d="M 192 174 C 192 134, 240 124, 276 146 C 254 158, 252 172, 258 180 Z"
+                  fill="#E5E7EB"
+                  stroke="#1C1917"
+                  strokeWidth="14"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 156 352 C 156 220, 198 164, 266 164 C 312 164, 332 198, 330 242 C 328 286, 294 316, 294 352 Z"
+                  fill="#FFFFFF"
+                  stroke="#1C1917"
+                  strokeWidth="16"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 314 198 C 362 198, 376 238, 354 274 C 344 252, 326 248, 310 248 Z"
+                  fill="#1C1917"
+                />
+                <circle cx="268" cy="222" r="14" fill="#1C1917" />
+              </svg>
             </span>
             <span className="brand-name">Phraselet</span>
           </a>
