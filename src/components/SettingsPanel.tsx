@@ -261,7 +261,7 @@ export function SettingsPanel({
         </div>
         <p className="muted" style={{ margin: 0 }}>
           100% browser-only—your API key stays in your browser&apos;s local storage and talks directly to
-          Google Gemini or OpenAI. Without a key, Phraselet uses Free Dictionary + manual/prompt bridge.
+          Google Gemini or OpenAI. Without a key, Phraselet uses Free Dictionary + manual entry.
         </p>
 
         <div className="stack-sm">
@@ -276,7 +276,7 @@ export function SettingsPanel({
           >
             <option value="gemini">Google Gemini (Direct API Key)</option>
             <option value="openai">OpenAI / ChatGPT API (Direct API Key)</option>
-            <option value="none">None (Free Dictionary + Prompt Bridge)</option>
+            <option value="none">None (Free Dictionary + Manual Entry)</option>
           </select>
         </div>
 

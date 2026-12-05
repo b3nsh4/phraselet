@@ -26,7 +26,7 @@ A fast, browser-only vocabulary flashcard app with a neo-retro feel. No servers,
 
 ### Free Version & AI Providers
 
-- **Free Version (Zero Setup):** Out of the box, Phraselet uses the public **[Free Dictionary API](https://dictionaryapi.dev/)** (`api.dictionaryapi.dev`) to fetch meanings, phonetics, and dictionary examples — plus a **Prompt Bridge** for ChatGPT/Gemini web and full manual editing.
+- **Free Version (Zero Setup):** Out of the box, Phraselet uses the public **[Free Dictionary API](https://dictionaryapi.dev/)** (`api.dictionaryapi.dev`) to fetch meanings, phonetics, and dictionary examples — plus full manual editing.
 - **Connect AI Providers (Optional BYOK):** Want 6 tailored practice sentences generated automatically? Connect your own API key directly in **Settings** (stored only in your browser):
   - **Google Gemini:** `gemini-3.5-flash-lite` *(default)*, `gemini-3.8-flash`, `gemini-4-hydrogen`, or custom model ID
   - **OpenAI:** `gpt-6-luna` *(default)*, `gpt-6.2-sol`, or custom model ID

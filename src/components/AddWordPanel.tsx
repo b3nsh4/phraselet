@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import { ClipboardCopy, Plus, Sparkles, Trash2, Wand2 } from 'lucide-react';
-import {
-  buildCopyPromptBridge,
-  generateWordCard,
-  hasConfiguredAI,
-  parseGeneratedWordPayload,
-} from '../services/aiProvider';
+import { Plus, Sparkles, Trash2 } from 'lucide-react';
+import { generateWordCard, hasConfiguredAI } from '../services/aiProvider';
 import type { AppSettings, WordEntry } from '../types/vocab';
 
 interface AddWordPanelProps {
@@ -35,10 +30,6 @@ export function AddWordPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
-
-  const [showBridge, setShowBridge] = useState(false);
-  const [bridgePaste, setBridgePaste] = useState('');
-  const [copiedPrompt, setCopiedPrompt] = useState(false);
 
   const aiReady = hasConfiguredAI(settings);
   const normalizedTarget = wordInput.trim().toLowerCase();
@@ -80,40 +71,6 @@ export function AddWordPanel({
       setErrorMsg(err instanceof Error ? err.message : 'Failed to generate word details.');
     } finally {
       setIsLoading(false);
-    }
-  }
-
-  async function handleCopyBridgePrompt() {
-    const clean = wordInput.trim();
-    if (!clean) {
-      setErrorMsg('Enter a word first so we can build its prompt.');
-      return;
-    }
-    const prompt = buildCopyPromptBridge(clean);
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCopiedPrompt(true);
-      setTimeout(() => setCopiedPrompt(false), 2000);
-    } catch {
-      setErrorMsg('Could not access clipboard—try copying manually.');
-    }
-  }
-
-  function handleParseBridge() {
-    setErrorMsg(null);
-    try {
-      const data = parseGeneratedWordPayload(bridgePaste, wordInput || 'word');
-      setWordInput(data.word);
-      setPartOfSpeech(data.partOfSpeech);
-      setPhonetic(data.phonetic ?? '');
-      setMeaning(data.meaning);
-      setNuance(data.nuance ?? '');
-      setSentences(data.sentences.length > 0 ? data.sentences : ['']);
-      setBridgePaste('');
-      setShowBridge(false);
-      setInfoMsg('Parsed ChatGPT/Gemini response! Ready to save.');
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not parse pasted JSON.');
     }
   }
 
@@ -240,53 +197,11 @@ export function AddWordPanel({
           </div>
         )}
 
-        {/* Zero-key Prompt Bridge */}
-        <div className="row-between">
-          <span className="mono-hint">
-            {aiReady
-              ? `Using ${settings.aiProvider === 'gemini' ? 'Google Gemini' : 'OpenAI'} direct browser API`
-              : 'No API key set — using Free Dictionary + manual/prompt bridge'}
-          </span>
-          <button
-            type="button"
-            className="retro-btn retro-btn--sm"
-            onClick={() => setShowBridge((v) => !v)}
-          >
-            <Wand2 size={14} />
-            {showBridge ? 'Hide Prompt Bridge' : 'Use ChatGPT/Gemini Web'}
-          </button>
-        </div>
-
-        {showBridge && (
-          <div className="alert-banner stack-sm">
-            <div className="row-between">
-              <strong>Copy-Paste Prompt Bridge (Zero API Key)</strong>
-              <button type="button" className="retro-btn retro-btn--sm" onClick={handleCopyBridgePrompt}>
-                <ClipboardCopy size={14} />
-                {copiedPrompt ? 'Copied!' : 'Copy Prompt'}
-              </button>
-            </div>
-            <span className="muted">
-              1) Copy the prompt, 2) paste it into ChatGPT or Gemini, 3) paste the JSON reply below:
-            </span>
-            <textarea
-              className="retro-textarea"
-              placeholder='Paste JSON response from ChatGPT or Gemini here...'
-              value={bridgePaste}
-              onChange={(e) => setBridgePaste(e.target.value)}
-            />
-            <div>
-              <button
-                type="button"
-                className="retro-btn retro-btn--secondary retro-btn--sm"
-                onClick={handleParseBridge}
-                disabled={!bridgePaste.trim()}
-              >
-                Import Response into Card
-              </button>
-            </div>
-          </div>
-        )}
+        <span className="mono-hint">
+          {aiReady
+            ? `Using ${settings.aiProvider === 'gemini' ? 'Google Gemini' : 'OpenAI'} direct browser API`
+            : 'No API key set — using Free Dictionary + manual entry'}
+        </span>
 
         {errorMsg && <div className="alert-banner alert-banner--error">{errorMsg}</div>}
         {infoMsg && <div className="alert-banner">{infoMsg}</div>}

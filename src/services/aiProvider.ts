@@ -37,10 +37,6 @@ export function buildMoreSentencesPrompt(
     .join('\n\n');
 }
 
-export function buildCopyPromptBridge(word: string): string {
-  return buildWordPrompt(word, 6);
-}
-
 function extractJsonObject(rawText: string): Record<string, unknown> {
   const trimmed = rawText.trim();
   const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
@@ -217,7 +213,7 @@ export async function fetchFromFreeDictionary(word: string): Promise<GeneratedWo
     meaning: firstDef || 'Add a short meaning below.',
     nuance:
       examples.length < 2
-        ? 'Tip: Connect a Gemini or OpenAI key in Settings (or use the Prompt Bridge) to generate 6 custom practice sentences.'
+        ? 'Tip: Connect a Gemini or OpenAI key in Settings to generate 6 custom practice sentences.'
         : undefined,
     sentences:
       examples.length > 0
